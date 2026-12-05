@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>5 Palavras, 12 Dicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1240;--card:#2a1d5e;--ink:#fff8e7;--y:#ffd23f;--p:#ff3e8a;--ok:#19c37d;--no:#ff7a1a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background-image:radial-gradient(circle at 1px 1px,#ffffff14 1.5px,transparent 0);background-size:18px 18px;user-select:none;-webkit-user-select:none}
+.scr{display:none;min-height:100vh;min-height:100dvh;max-width:620px;margin:0 auto;padding:18px 16px 28px;gap:14px}
+.scr.on{display:flex;flex-direction:column}
+.logo,.btn,.big,h2{font-family:Bungee,Impact,sans-serif;font-weight:400}
+.logo{font-size:clamp(38px,12vw,64px);line-height:.95;color:var(--y);text-shadow:4px 4px 0 var(--p),8px 8px 0 #0006;transform:rotate(-3deg);margin:10px 0 6px}
+.sub{margin:0;color:#d9d0ff;font-weight:700}
+h2{margin:6px 0 0;font-size:20px;color:var(--y)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:2px solid #ffffff30;color:var(--ink);border-radius:999px;padding:9px 14px;font:800 15px Nunito,sans-serif;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--y);color:#1b1240;border-color:#000}
+.how{background:var(--card);border-radius:16px;padding:14px 16px;font-weight:700;color:#e9e3ff;margin:0}
+.how b{color:var(--y)}
+.btn{border:3px solid #000;border-radius:16px;padding:16px;font-size:22px;color:#1b1240;background:var(--y);box-shadow:5px 5px 0 #000;cursor:pointer;width:100%}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.btn.pink{background:var(--p);color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:#ffffff40;box-shadow:none;font-size:16px;padding:12px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.big{font-size:clamp(36px,11vw,72px);line-height:1.05;color:var(--y)}
+/* jogo */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.counter{font-family:Bungee,Impact,sans-serif;font-size:clamp(42px,14vw,64px);line-height:1;color:var(--y)}
+.counter small{font-size:.45em;color:#d9d0ff}
+.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.dots i{height:12px;border-radius:6px;background:#ffffff22}
+.dots i.u{background:var(--p)}
+.words{display:flex;flex-direction:column;gap:10px}
+.w{display:flex;align-items:center;justify-content:space-between;gap:12px;border:3px solid #000;border-radius:16px;padding:14px 16px;background:#fff8e7;color:#1b1240;box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left;width:100%;font:900 clamp(20px,6vw,28px)/1.1 Nunito,sans-serif}
+.w .m{flex:none;font:400 14px Bungee,sans-serif;padding:6px 10px;border-radius:10px;background:#1b124018}
+.w.ok{background:var(--ok);color:#fff}
+.w.ok .m{background:#0003}
+.w.ok span:first-child{text-decoration:line-through;text-decoration-thickness:3px}
+.dica{font-size:30px;padding:20px}
+.msg{font-weight:800;text-align:center;color:var(--no);min-height:1.4em;margin:0}
+.res{font-size:20px;font-weight:800}
+.list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.list li{background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+.list li b{color:var(--y)}
+.miss{color:#ffb38a}
+</style>
+</head>
+<body>
+
+<section id="home" class="scr on">
+  <div class="logo">5 Palavras<br>12 Dicas</div>
+  <p class="sub">Uma pessoa dá as dicas, a outra adivinha. São 5 palavras e só 12 dicas no total.</p>
+  <h2>Tema</h2>
+  <div class="opts" id="temas"></div>
+  <h2>Quem joga</h2>
+  <div class="opts" id="jog"></div>
+  <p class="how"><b>Como jogar:</b> quem dá as dicas segura o celular. Cada dica falada, toque em <b>+1 dica</b>. Quando a outra pessoa acertar, toque na palavra. A rodada acaba quando as 5 saírem ou as 12 dicas acabarem. Não vale falar a palavra nem pedaço dela.</p>
+  <button class="btn" id="start">Sortear palavras</button>
+</section>
+
+<section id="pass" class="scr">
+  <div class="center">
+    <p class="sub" id="passWho"></p>
+    <div class="big">Só quem dá as dicas pode olhar!</div>
+    <button class="btn" id="show">Mostrar palavras</button>
+  </div>
+</section>
+
+<section id="game" class="scr">
+  <div class="top">
+    <div class="counter"><span id="usadas">0</span><small>/12 dicas</small></div>
+    <button class="btn ghost" id="undo" style="width:auto">Desfazer</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="words" id="words"></div>
+  <p class="msg" id="msg"></p>
+  <button class="btn pink dica" id="dica">+1 dica</button>
+  <div class="row">
+    <button class="btn ghost" id="reroll">Sortear outras</button>
+    <button class="btn ghost" id="end">Terminar</button>
+  </div>
+</section>
+
+<section id="result" class="scr">
+  <div class="logo" id="rTitle" style="font-size:clamp(34px,10vw,54px)"></div>
+  <p class="res" id="rText"></p>
+  <ul class="list" id="rWords"></ul>
+  <h2>Placar</h2>
+  <ul class="list" id="placar"></ul>
+  <button class="btn" id="again">Próxima rodada</button>
+  <div class="row">
+    <button class="btn ghost" id="home2">Trocar tema</button>
+    <button class="btn ghost" id="zerar">Zerar placar</button>
+  </div>
+</section>
+
+<script>
+const DATA=/*TEMAS*/{"temas": [{"nome": "Harry Potter", "palavras": ["Harry Potter", "Hermione Granger", "Rony Weasley", "Alvo Dumbledore", "Lord Voldemort", "Severo Snape", "Rúbeo Hagrid", "Draco Malfoy", "Sirius Black", "Remo Lupin", "Minerva McGonagall", "Dobby", "Edwiges", "Bichento", "Neville Longbottom", "Luna Lovegood", "Gina Weasley", "Fred Weasley", "Jorge Weasley", "Molly Weasley", "Arthur Weasley", "Bellatrix Lestrange", "Lúcio Malfoy", "Dolores Umbridge", "Cedrico Diggory", "Cho Chang", "Gilderoy Lockhart", "Pedro Pettigrew", "Tiago Potter", "Lílian Potter", "Válter Dursley", "Duda Dursley", "Petúnia Dursley", "Monstro", "Argo Filch", "Madame Nora", "Fawkes", "Bicuço", "Aragogue", "Fofo", "Nagini", "Olho-Tonto Moody", "Ninfadora Tonks", "Horácio Slughorn", "Quirrell", "Murta-Que-Geme", "Pirraça", "Nick Quase Sem Cabeça", "Grindelwald", "Newt Scamander", "Hogwarts", "Grifinória", "Sonserina", "Corvinal", "Lufa-Lufa", "Chapéu Seletor", "Quadribol", "Pomo de Ouro", "Varinha", "Capa da Invisibilidade", "Pedra Filosofal", "Horcrux", "Relíquias da Morte", "Expecto Patronum", "Avada Kedavra", "Expelliarmus", "Wingardium Leviosa", "Dementador", "Patrono", "Plataforma 9¾", "Expresso de Hogwarts", "Beco Diagonal", "Gringotes", "Azkaban", "Hogsmeade", "Mapa do Maroto", "Vira-Tempo", "Feijõezinhos de Todos os Sabores", "Sapo de Chocolate", "Nimbus 2000", "Penseira", "Trouxa", "Comensal da Morte", "Basilisco", "Elfo doméstico", "Toca", "Floresta Proibida"]}, {"nome": "Star Wars", "palavras": ["Luke Skywalker", "Darth Vader", "Princesa Leia", "Han Solo", "Chewbacca", "Yoda", "Obi-Wan Kenobi", "R2-D2", "C-3PO", "Anakin Skywalker", "Padmé Amidala", "Palpatine", "Darth Maul", "Conde Dookan", "General Grievous", "Jabba, o Hutt", "Boba Fett", "Jango Fett", "Lando Calrissian", "Mace Windu", "Qui-Gon Jinn", "Jar Jar Binks", "Rey", "Kylo Ren", "Finn", "Poe Dameron", "BB-8", "Snoke", "Capitã Phasma", "Mandaloriano", "Grogu", "Ahsoka Tano", "Cassian Andor", "Jyn Erso", "K-2SO", "Almirante Ackbar", "Wicket", "Ewok", "Wookiee", "Stormtrooper", "Clone Trooper", "Jedi", "Sith", "A Força", "Sabre de luz", "Estrela da Morte", "Millennium Falcon", "X-Wing", "TIE Fighter", "AT-AT", "Destróier Estelar", "Tatooine", "Hoth", "Endor", "Naboo", "Coruscant", "Dagobah", "Mustafar", "Kamino", "Kashyyyk", "Jakku", "Alderaan", "Império Galáctico", "Aliança Rebelde", "Primeira Ordem", "República", "Conselho Jedi", "Ordem 66", "Cantina de Mos Eisley", "Sarlacc", "Rancor", "Tauntaun", "Jawa", "Tusken", "Porg", "Droide", "Carbonita", "Grão Moff Tarkin", "Darth Sidious", "Bebê Yoda", "Maz Kanata", "Corrida de pods", "Templo Jedi", "Holocron"]}, {"nome": "Disney", "palavras": ["Mickey Mouse", "Minnie Mouse", "Pato Donald", "Margarida", "Pateta", "Pluto", "Tio Patinhas", "Huguinho, Zezinho e Luisinho", "Branca de Neve", "Cinderela", "Aurora", "Ariel", "Bela", "Jasmine", "Pocahontas", "Mulan", "Tiana", "Rapunzel", "Merida", "Elsa", "Anna", "Olaf", "Moana", "Maui", "Mirabel", "Simba", "Mufasa", "Scar", "Timão", "Pumba", "Rafiki", "Aladdin", "Gênio", "Jafar", "Abu", "Fera", "Lumière", "Horloge", "Madame Samovar", "Gaston", "Úrsula", "Linguado", "Sebastião", "Malévola", "Rainha Má", "Cruella", "Capitão Gancho", "Peter Pan", "Sininho", "Wendy", "Alice", "Chapeleiro Maluco", "Gato de Cheshire", "Dumbo", "Bambi", "Tambor", "Pinóquio", "Grilo Falante", "Mogli", "Baloo", "Shere Khan", "Rei Louie", "Robin Hood", "Hércules", "Hades", "Tarzan", "Stitch", "Lilo", "Ralph", "Vanellope", "Baymax", "Woody", "Buzz Lightyear", "Nemo", "Dory", "Relâmpago McQueen", "Mate", "Wall-E", "Sulley", "Mike Wazowski", "Remy", "Carl Fredricksen", "Alegria", "Tristeza", "Raiva", "Sr. Incrível", "Hei Hei", "Flynn Rider", "Kristoff", "Sven"]}, {"nome": "Marvel", "palavras": ["Homem de Ferro", "Capitão América", "Thor", "Hulk", "Viúva Negra", "Gavião Arqueiro", "Homem-Aranha", "Pantera Negra", "Doutor Estranho", "Capitã Marvel", "Homem-Formiga", "Vespa", "Feiticeira Escarlate", "Visão", "Falcão", "Soldado Invernal", "Star-Lord", "Gamora", "Drax", "Rocket", "Groot", "Mantis", "Nebulosa", "Thanos", "Loki", "Ultron", "Caveira Vermelha", "Wolverine", "Ciclope", "Jean Grey", "Tempestade", "Professor Xavier", "Magneto", "Mística", "Vampira", "Noturno", "Fera", "Deadpool", "Cable", "Colossus", "Justiceiro", "Demolidor", "Jessica Jones", "Luke Cage", "Punho de Ferro", "Motoqueiro Fantasma", "Blade", "Senhor Fantástico", "Mulher Invisível", "Tocha Humana", "Coisa", "Doutor Destino", "Galactus", "Surfista Prateado", "Venom", "Carnificina", "Duende Verde", "Doutor Octopus", "Electro", "Abutre", "Mysterio", "Kraven", "Rei do Crime", "Nick Fury", "Maria Hill", "Phil Coulson", "Pepper Potts", "Happy Hogan", "Tia May", "Mary Jane", "Gwen Stacy", "Miles Morales", "Shang-Chi", "Ms. Marvel", "Hela", "Valquíria", "Korg", "Wong", "Ego", "Yondu", "Escudo do Capitão América", "Mjolnir", "Manopla do Infinito", "Joias do Infinito", "Vibranium", "Wakanda", "Asgard", "S.H.I.E.L.D.", "Vingadores", "Guardiões da Galáxia", "X-Men", "Quarteto Fantástico"]}, {"nome": "Heróis", "palavras": ["Superman", "Batman", "Mulher-Maravilha", "Flash", "Lanterna Verde", "Aquaman", "Ciborgue", "Shazam", "Arqueiro Verde", "Canário Negro", "Supergirl", "Batgirl", "Robin", "Asa Noturna", "Caçador de Marte", "Gavião Negro", "Besouro Azul", "Homem-Borracha", "Constantine", "Monstro do Pântano", "Homem-Aranha", "Homem de Ferro", "Capitão América", "Thor", "Hulk", "Wolverine", "Pantera Negra", "Viúva Negra", "Deadpool", "Doutor Estranho", "Tempestade", "Capitã Marvel", "Homem-Formiga", "Demolidor", "Justiceiro", "Groot", "Mulher-Gato", "Hellboy", "Spawn", "Zorro", "Robin Hood", "Tarzan", "Fantasma", "Mandrake", "Rocketeer", "Máscara", "Chapolin Colorado", "Capitão Planeta", "He-Man", "She-Ra", "Thundercats", "Lion-O", "Power Rangers", "Ranger Vermelho", "Jaspion", "Changeman", "Jiraiya", "Ultraman", "Goku", "Naruto", "Saitama", "All Might", "Sailor Moon", "Seiya", "Tartarugas Ninja", "Leonardo", "Michelangelo", "Os Incríveis", "Mulher-Elástica", "Gelado", "Flecha", "Ben 10", "Meninas Superpoderosas", "Ladybug", "Cat Noir", "Super Choque", "Kim Possible", "Mulher-Hulk", "Homem-Animal", "Raio Negro", "Nova", "Bumblebee", "Optimus Prime", "Megaman", "Sonic", "Link", "Mario"]}, {"nome": "Vilões", "palavras": ["Coringa", "Arlequina", "Pinguim", "Charada", "Duas-Caras", "Espantalho", "Bane", "Hera Venenosa", "Mulher-Gato", "Ra's al Ghul", "Lex Luthor", "Darkseid", "Apocalypse", "Zod", "Brainiac", "Sinestro", "Exterminador", "Thanos", "Loki", "Ultron", "Magneto", "Caveira Vermelha", "Doutor Destino", "Duende Verde", "Doutor Octopus", "Venom", "Rei do Crime", "Galactus", "Hela", "Killmonger", "Darth Vader", "Palpatine", "Kylo Ren", "Darth Maul", "Voldemort", "Bellatrix", "Dolores Umbridge", "Draco Malfoy", "Sauron", "Saruman", "Gollum", "Smaug", "Scar", "Úrsula", "Jafar", "Malévola", "Rainha Má", "Cruella", "Capitão Gancho", "Hades", "Gaston", "Mamãe Gothel", "Hans", "Lotso", "Syndrome", "Sid", "Randall", "Shredder", "Esqueleto", "Mumm-Ra", "Plankton", "Vilma", "Gargamel", "Dick Vigarista", "Mojo Jojo", "Bowser", "Dr. Eggman", "Ganondorf", "Hannibal Lecter", "Freddy Krueger", "Jason", "Chucky", "Pennywise", "Ghostface", "Samara", "Annabelle", "Drácula", "Frankenstein", "Exterminador do Futuro", "Agente Smith", "Darth Sidious", "Gru", "Megamente", "Lorde Farquaad", "Professor Moriarty", "Dr. Evil", "Bruxa Má do Oeste", "Medusa", "Cuca", "Lobo Mau", "Madrasta da Cinderela", "Grinch", "Hans Gruber", "Jigsaw"]}, {"nome": "Desenhos Animados", "palavras": ["Bob Esponja", "Patrick Estrela", "Lula Molusco", "Seu Sirigueijo", "Plankton", "Os Simpsons", "Homer Simpson", "Bart Simpson", "Pernalonga", "Patolino", "Piu-Piu", "Frajola", "Taz", "Papa-Léguas", "Coiote", "Gaguinho", "Tom e Jerry", "Scooby-Doo", "Salsicha", "Fred Flintstone", "Os Jetsons", "Zé Colmeia", "Pica-Pau", "Pantera Cor-de-Rosa", "Dom Pixote", "Manda-Chuva", "Johnny Bravo", "Dexter", "Coragem, o Cão Covarde", "A Vaca e o Frango", "Du, Dudu e Edu", "Meninas Superpoderosas", "Hora de Aventura", "Finn e Jake", "Apenas um Show", "Gumball", "Steven Universo", "Ben 10", "Phineas e Ferb", "Perry, o Ornitorrinco", "Kim Possible", "Os Padrinhos Mágicos", "Jimmy Nêutron", "Danny Phantom", "Rugrats", "Hey Arnold!", "Doug", "Pokémon", "Pikachu", "Ash", "Digimon", "Dragon Ball", "Cavaleiros do Zodíaco", "Naruto", "Sailor Moon", "Avatar: A Lenda de Aang", "Peppa Pig", "Bluey", "Galinha Pintadinha", "Turma da Mônica", "Cebolinha", "Cascão", "Magali", "Chico Bento", "O Show da Luna", "Peixonauta", "Irmão do Jorel", "Caverna do Dragão", "He-Man", "ThunderCats", "Tartarugas Ninja", "Smurfs", "Garfield", "Snoopy", "Charlie Brown", "Popeye", "Betty Boop", "Gasparzinho", "Família Addams", "Rick e Morty", "Family Guy", "South Park", "Futurama", "Bob's Burgers", "Os Anjinhos", "Pinky e o Cérebro", "Animaniacs", "Tiny Toons", "Doki", "Masha e o Urso", "Patrulha Canina", "Mundo Bita", "Hello Kitty"]}, {"nome": "Nome de filme", "palavras": ["Titanic", "Avatar", "O Rei Leão", "Toy Story", "Procurando Nemo", "Shrek", "Frozen", "Matrix", "O Poderoso Chefão", "Star Wars", "Jurassic Park", "De Volta para o Futuro", "E.T.", "Tubarão", "Indiana Jones", "Harry Potter", "O Senhor dos Anéis", "Os Vingadores", "Homem-Aranha", "Batman: O Cavaleiro das Trevas", "Coringa", "Pantera Negra", "Piratas do Caribe", "Velozes e Furiosos", "Missão Impossível", "007", "Rocky", "Rambo", "O Exterminador do Futuro", "Alien", "Esqueceram de Mim", "Curtindo a Vida Adoidado", "Forrest Gump", "Gladiador", "Clube da Luta", "Pulp Fiction", "Kill Bill", "Bastardos Inglórios", "Django Livre", "Interestelar", "A Origem", "Oppenheimer", "Barbie", "Divertida Mente", "Up: Altas Aventuras", "Carros", "Os Incríveis", "Monstros S.A.", "Ratatouille", "WALL-E", "Viva: A Vida é uma Festa", "Encanto", "Moana", "Enrolados", "A Bela e a Fera", "Aladdin", "A Pequena Sereia", "Mulan", "Malévola", "Meu Malvado Favorito", "Minions", "Madagascar", "A Era do Gelo", "Kung Fu Panda", "Como Treinar o seu Dragão", "Hotel Transilvânia", "Cidade de Deus", "Tropa de Elite", "Central do Brasil", "O Auto da Compadecida", "Minha Mãe é uma Peça", "Se Beber, Não Case", "Gente Grande", "Click", "As Branquelas", "Todo Mundo em Pânico", "Uma Noite no Museu", "Jumanji", "O Máscara", "Debi & Lóide", "Ghostbusters", "Gremlins", "Os Goonies", "Top Gun", "Duna", "Parasita", "O Diabo Veste Prada", "Meninas Malvadas", "Mamma Mia!", "La La Land", "Grease", "Ponte para Terabítia", "Crepúsculo", "Jogos Vorazes", "Invocação do Mal", "It: A Coisa", "Pânico", "O Iluminado", "O Exorcista"]}, {"nome": "Profissão", "palavras": ["Médico", "Enfermeiro", "Dentista", "Veterinário", "Professor", "Advogado", "Juiz", "Policial", "Bombeiro", "Engenheiro", "Arquiteto", "Pedreiro", "Eletricista", "Encanador", "Carpinteiro", "Pintor", "Mecânico", "Motorista de ônibus", "Taxista", "Motorista de aplicativo", "Piloto de avião", "Comissário de bordo", "Astronauta", "Cientista", "Químico", "Biólogo", "Programador", "Designer", "Fotógrafo", "Jornalista", "Apresentador de TV", "Ator", "Cantor", "Músico", "DJ", "Dançarino", "Palhaço", "Mágico", "Escritor", "Youtuber", "Influenciador", "Chef de cozinha", "Garçom", "Padeiro", "Açougueiro", "Barista", "Barbeiro", "Cabeleireiro", "Manicure", "Maquiador", "Costureira", "Estilista", "Modelo", "Personal trainer", "Jogador de futebol", "Árbitro", "Treinador", "Nadador salva-vidas", "Psicólogo", "Farmacêutico", "Fisioterapeuta", "Nutricionista", "Carteiro", "Entregador", "Gari", "Lixeiro", "Jardineiro", "Agricultor", "Pescador", "Marinheiro", "Soldado", "Detetive", "Segurança", "Porteiro", "Caixa de supermercado", "Vendedor", "Corretor de imóveis", "Contador", "Bancário", "Economista", "Político", "Presidente", "Padre", "Bibliotecário", "Tradutor", "Guia turístico", "Recepcionista", "Secretária", "Faxineira", "Babá", "Cuidador de idosos", "Sorveteiro", "Pipoqueiro", "Camelô", "Ourives", "Relojoeiro", "Arqueólogo", "Astrônomo", "Geólogo", "Meteorologista", "Dublador", "Tatuador", "Chaveiro", "Vidraceiro", "Cientista de dados"]}, {"nome": "Animais", "palavras": ["Cachorro", "Gato", "Cavalo", "Vaca", "Porco", "Galinha", "Galo", "Pato", "Ovelha", "Cabra", "Coelho", "Hamster", "Rato", "Leão", "Tigre", "Onça-pintada", "Leopardo", "Guepardo", "Elefante", "Girafa", "Zebra", "Hipopótamo", "Rinoceronte", "Gorila", "Macaco", "Chimpanzé", "Orangotango", "Urso", "Urso-polar", "Panda", "Coala", "Canguru", "Lobo", "Raposa", "Esquilo", "Castor", "Ouriço", "Porco-espinho", "Tamanduá", "Bicho-preguiça", "Tatu", "Capivara", "Anta", "Camelo", "Lhama", "Alce", "Veado", "Morcego", "Baleia", "Golfinho", "Tubarão", "Polvo", "Lula", "Água-viva", "Estrela-do-mar", "Cavalo-marinho", "Caranguejo", "Lagosta", "Peixe-palhaço", "Pinguim", "Foca", "Morsa", "Tartaruga", "Jacaré", "Crocodilo", "Cobra", "Lagarto", "Camaleão", "Iguana", "Sapo", "Perereca", "Papagaio", "Arara", "Tucano", "Coruja", "Águia", "Gavião", "Urubu", "Pavão", "Flamingo", "Avestruz", "Beija-flor", "Pombo", "Cisne", "Borboleta", "Abelha", "Formiga", "Aranha", "Escorpião", "Barata", "Mosquito", "Joaninha", "Minhoca", "Caracol", "Gafanhoto", "Louva-a-deus", "Ornitorrinco", "Hiena", "Suricato", "Mico-leão-dourado", "Boto-cor-de-rosa"]}, {"nome": "Cores", "palavras": ["Vermelho", "Azul", "Amarelo", "Verde", "Laranja", "Roxo", "Rosa", "Preto", "Branco", "Cinza", "Marrom", "Bege", "Dourado", "Prateado", "Bronze", "Cobre", "Lilás", "Violeta", "Magenta", "Fúcsia", "Pink", "Rosa-choque", "Rosa-bebê", "Salmão", "Coral", "Pêssego", "Vinho", "Bordô", "Marsala", "Carmim", "Escarlate", "Cereja", "Grená", "Terracota", "Ferrugem", "Caramelo", "Chocolate", "Café", "Castanho", "Cáqui", "Ocre", "Mostarda", "Creme", "Marfim", "Off-white", "Gelo", "Pérola", "Areia", "Nude", "Champanhe", "Azul-marinho", "Azul-celeste", "Azul-bebê", "Azul-royal", "Azul-turquesa", "Turquesa", "Ciano", "Anil", "Índigo", "Azul-petróleo", "Azul-piscina", "Verde-água", "Verde-limão", "Verde-musgo", "Verde-oliva", "Verde-militar", "Verde-bandeira", "Verde-esmeralda", "Esmeralda", "Jade", "Menta", "Pistache", "Amarelo-ouro", "Amarelo-canário", "Limão", "Lavanda", "Ameixa", "Berinjela", "Uva", "Púrpura", "Grafite", "Chumbo", "Cinza-claro", "Fumê", "Preto-azulado", "Neon", "Laranja-neon", "Tangerina", "Abóbora", "Cor de pele", "Arco-íris", "Sépia", "Ouro velho"]}]}/*FIM*/;
+const $=id=>document.getElementById(id);
+const MAX=12;
+let tema='Misturado', modo='Time A x Time B';
+let st=null, rodadas=JSON.parse(localStorage.getItem('5p12d')||'[]'), usadasRecentes=new Set();
+
+function chips(el,items,cur,set){
+  el.innerHTML='';
+  items.forEach(n=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.setAttribute('aria-pressed',n===cur);
+    b.onclick=()=>{set(n);[...el.children].forEach(c=>c.setAttribute('aria-pressed',c===b))};el.appendChild(b)});
+}
+chips($('temas'),['Misturado',...DATA.temas.map(t=>t.nome)],tema,n=>tema=n);
+chips($('jog'),['Time A x Time B','Livre'],modo,n=>modo=n);
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+function pool(){
+  if(tema==='Misturado') return DATA.temas.flatMap(t=>t.palavras.map(p=>[p,t.nome]));
+  const t=DATA.temas.find(t=>t.nome===tema);return t.palavras.map(p=>[p,t.nome]);
+}
+function sortear(){
+  let p=pool(), livres=p.filter(x=>!usadasRecentes.has(x[0]));
+  if(livres.length<5){usadasRecentes.clear();livres=p}
+  for(let i=livres.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[livres[i],livres[j]]=[livres[j],livres[i]]}
+  const r=livres.slice(0,5);r.forEach(x=>usadasRecentes.add(x[0]));
+  return r.map(([p,t])=>({p,t,ok:false,em:null}));
+}
+function vez(){return modo==='Livre'?null:(rodadas.length%2===0?'Time A':'Time B')}
+
+function novaRodada(){
+  st={words:sortear(),usadas:0,hist:[]};
+  const v=vez();$('passWho').textContent=v?`Vez do ${v}`:`Rodada ${rodadas.length+1}`;
+  show('pass');
+}
+function render(){
+  $('usadas').textContent=st.usadas;
+  $('dots').innerHTML=Array.from({length:MAX},(_,i)=>`<i class="${i<st.usadas?'u':''}"></i>`).join('');
+  const w=$('words');w.innerHTML='';
+  st.words.forEach((x,i)=>{const b=document.createElement('button');b.className='w'+(x.ok?' ok':'');
+    b.innerHTML=`<span></span><span class="m">${x.ok?'Acertou':'Acertou?'}</span>`;b.firstChild.textContent=x.p;
+    b.onclick=()=>toggle(i);w.appendChild(b)});
+  const rest=MAX-st.usadas;
+  $('msg').textContent=rest===0?'Acabaram as dicas! Última chance de chutar.':rest<=3?`Só ${rest} dica${rest>1?'s':''}!`:'';
+  $('dica').disabled=rest===0;$('dica').style.opacity=rest===0?.4:1;
+  $('dica').textContent=rest===0?'Sem dicas':'+1 dica';
+  $('reroll').style.display=st.usadas===0&&!st.words.some(x=>x.ok)?'':'none';
+  $('undo').style.visibility=st.hist.length?'visible':'hidden';
+}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function toggle(i){
+  const x=st.words[i];x.ok=!x.ok;x.em=x.ok?st.usadas:null;st.hist.push(['w',i]);buzz(x.ok?[40,40,40]:20);render();
+  if(st.words.every(w=>w.ok)) setTimeout(fim,500);
+}
+$('dica').onclick=()=>{if(st.usadas<MAX){st.usadas++;st.hist.push(['d']);buzz(25);render()}};
+$('undo').onclick=()=>{const h=st.hist.pop();if(!h)return;if(h[0]==='d')st.usadas--;else{const x=st.words[h[1]];x.ok=!x.ok;x.em=x.ok?st.usadas:null}render()};
+$('reroll').onclick=()=>{st.words=sortear();render()};
+$('end').onclick=()=>fim();
+$('show').onclick=()=>{render();show('game')};
+$('start').onclick=novaRodada;
+$('again').onclick=novaRodada;
+$('home2').onclick=()=>show('home');
+$('zerar').onclick=()=>{rodadas=[];salvar();placar()};
+function salvar(){localStorage.setItem('5p12d',JSON.stringify(rodadas))}
+
+function fim(){
+  const ac=st.words.filter(w=>w.ok).length;
+  rodadas.push({quem:vez(),ac,dicas:st.usadas});salvar();
+  $('rTitle').textContent=ac===5?'Gabaritou!':ac>=3?'Mandou bem!':ac>0?'Quase!':'Ixi...';
+  $('rText').textContent=`${ac} de 5 palavras com ${st.usadas} dica${st.usadas===1?'':'s'}.`;
+  $('rWords').innerHTML='';
+  st.words.forEach(w=>{const li=document.createElement('li');li.innerHTML='<span></span><b></b>';
+    li.firstChild.textContent=w.p;li.lastChild.textContent=w.ok?'acertou':'não saiu';if(!w.ok)li.lastChild.className='miss';$('rWords').appendChild(li)});
+  placar();show('result');
+}
+function placar(){
+  const el=$('placar');el.innerHTML='';
+  if(!rodadas.length){el.innerHTML='<li>Nenhuma rodada ainda</li>';return}
+  const tot={};rodadas.forEach(r=>{const k=r.quem||'Total';tot[k]=tot[k]||{ac:0,n:0};tot[k].ac+=r.ac;tot[k].n++});
+  Object.entries(tot).forEach(([k,v])=>{const li=document.createElement('li');li.innerHTML=`<span>${k} (${v.n} rodada${v.n>1?'s':''})</span><b>${v.ac} ponto${v.ac===1?'':'s'}</b>`;el.appendChild(li)});
+  rodadas.slice(-6).reverse().forEach((r,i)=>{const li=document.createElement('li');li.style.opacity=.75;
+    li.innerHTML=`<span>Rodada ${rodadas.length-i}${r.quem?' · '+r.quem:''}</span><span>${r.ac}/5 · ${r.dicas} dicas</span>`;el.appendChild(li)});
+}
+</script>
+</body>
+</html>
