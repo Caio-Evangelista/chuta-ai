@@ -49,6 +49,8 @@ h1,.big,.btn,.logo{font-family:Bungee,Impact,sans-serif;font-weight:400}
 #game.on{display:flex}
 #game.ok{background:var(--ok)}#game.no{background:var(--no)}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));font:400 clamp(22px,5vw,40px) Bungee,Impact,sans-serif}
+.x{position:relative;z-index:3;width:52px;height:52px;border-radius:50%;border:3px solid #000;background:var(--ink);color:#1b1240;font:900 24px/1 Nunito,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #000;padding:0}
+#cd{position:relative}.xcd{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px}
 #t.low{color:var(--p);animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.15)}}
 .word{flex:1;display:flex;align-items:center;justify-content:center;padding:0 4vw;text-align:center}
@@ -109,10 +111,10 @@ body.rot #cd.on{background:var(--bg);z-index:5}
   </div>
 </section>
 
-<section id="cd" class="scr"><div class="center"><p style="font-weight:900;font-size:22px;margin:0" id="cdt"></p><div class="big" id="cdn">5</div></div></section>
+<section id="cd" class="scr"><button class="x xcd" id="quit2" aria-label="Sair">✕</button><div class="center"><p style="font-weight:900;font-size:22px;margin:0" id="cdt"></p><div class="big" id="cdn">5</div></div></section>
 
 <div id="game">
-  <div class="bar"><span id="t">90</span><span id="sc">0</span></div>
+  <div class="bar"><span id="t">90</span><button class="x" id="quit" aria-label="Sair da partida">✕</button><span id="sc">0</span></div>
   <div class="word"><div id="w"></div></div>
   <div class="hint" id="hint"></div>
   <div class="tap l" id="tl"></div><div class="tap r" id="tr"></div>
@@ -269,6 +271,7 @@ $("tl").addEventListener("pointerdown",()=>act(false));
 $("tr").addEventListener("pointerdown",()=>act(true));
 $("again").onclick=()=>{const i=temas.indexOf(tema);pick(i)};
 $("toHome").onclick=home;
+for(const id of ["quit","quit2"])$(id).addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();cur=null;home()});
 $("inv").onclick=()=>{inverted=!inverted;store.set("qse_inv",inverted);renderHome()};
 $("som").onclick=()=>{sound=!sound;store.set("qse_som",sound);renderHome()};
 $("tempo").onclick=()=>{dur=DURS[(DURS.indexOf(dur)+1)%DURS.length]||90;store.set("qse_dur",dur);renderHome()};
