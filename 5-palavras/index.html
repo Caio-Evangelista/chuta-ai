@@ -41,6 +41,11 @@ h2{margin:6px 0 0;font-size:20px;color:var(--y)}
 .dots i.u{background:var(--p)}
 .words{display:flex;flex-direction:column;gap:10px}
 .w{display:flex;align-items:center;justify-content:space-between;gap:12px;border:3px solid #000;border-radius:16px;padding:14px 16px;background:#fff8e7;color:#1b1240;box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left;width:100%;font:900 clamp(20px,6vw,28px)/1.1 Nunito,sans-serif}
+.wr{display:flex;gap:8px;align-items:stretch}
+.wr .w{flex:1}
+.sw{flex:none;width:58px;border:3px solid #000;border-radius:16px;background:var(--card);color:var(--y);font:400 24px Bungee,sans-serif;box-shadow:4px 4px 0 #000;cursor:pointer}
+.sw:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.sw:disabled{opacity:.25;box-shadow:none}
 .w .m{flex:none;font:400 14px Bungee,sans-serif;padding:6px 10px;border-radius:10px;background:#1b124018}
 .w.ok{background:var(--ok);color:#fff}
 .w.ok .m{background:#0003}
@@ -63,7 +68,7 @@ h2{margin:6px 0 0;font-size:20px;color:var(--y)}
   <div class="opts" id="temas"></div>
   <h2>Quem joga</h2>
   <div class="opts" id="jog"></div>
-  <p class="how"><b>Como jogar:</b> quem dá as dicas segura o celular. Cada dica falada, toque em <b>+1 dica</b>. Quando a outra pessoa acertar, toque na palavra. A rodada acaba quando as 5 saírem ou as 12 dicas acabarem. Não vale falar a palavra nem pedaço dela.</p>
+  <p class="how"><b>Como jogar:</b> quem dá as dicas segura o celular. Cada dica falada, toque em <b>+1 dica</b>. Quando a outra pessoa acertar, toque na palavra. Não curtiu uma palavra? Toque em <b>↻</b> ao lado dela para trocar só ela. A rodada acaba quando as 5 saírem ou as 12 dicas acabarem. Não vale falar a palavra nem pedaço dela.</p>
   <button class="btn" id="start">Sortear palavras</button>
 </section>
 
@@ -123,17 +128,18 @@ function pool(){
   if(tema==='Misturado') return DATA.temas.flatMap(t=>t.palavras.map(p=>[p,t.nome]));
   const t=DATA.temas.find(t=>t.nome===tema);return t.palavras.map(p=>[p,t.nome]);
 }
-function sortear(){
-  let p=pool(), livres=p.filter(x=>!usadasRecentes.has(x[0]));
-  if(livres.length<5){usadasRecentes.clear();livres=p}
+function sortear(n=5){
+  const naMesa=new Set(st&&st.words?st.words.map(w=>w.p):[]);
+  let p=pool().filter(x=>!naMesa.has(x[0])), livres=p.filter(x=>!usadasRecentes.has(x[0]));
+  if(livres.length<n){usadasRecentes.clear();livres=p}
   for(let i=livres.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[livres[i],livres[j]]=[livres[j],livres[i]]}
-  const r=livres.slice(0,5);r.forEach(x=>usadasRecentes.add(x[0]));
+  const r=livres.slice(0,n);r.forEach(x=>usadasRecentes.add(x[0]));
   return r.map(([p,t])=>({p,t,ok:false,em:null}));
 }
 function vez(){return modo==='Livre'?null:(rodadas.length%2===0?'Time A':'Time B')}
 
 function novaRodada(){
-  st={words:sortear(),usadas:0,hist:[]};
+  st=null;st={words:sortear(),usadas:0,hist:[]};
   const v=vez();$('passWho').textContent=v?`Vez do ${v}`:`Rodada ${rodadas.length+1}`;
   show('pass');
 }
@@ -141,9 +147,13 @@ function render(){
   $('usadas').textContent=st.usadas;
   $('dots').innerHTML=Array.from({length:MAX},(_,i)=>`<i class="${i<st.usadas?'u':''}"></i>`).join('');
   const w=$('words');w.innerHTML='';
-  st.words.forEach((x,i)=>{const b=document.createElement('button');b.className='w'+(x.ok?' ok':'');
+  st.words.forEach((x,i)=>{const r=document.createElement('div');r.className='wr';
+    const b=document.createElement('button');b.className='w'+(x.ok?' ok':'');
     b.innerHTML=`<span></span><span class="m">${x.ok?'Acertou':'Acertou?'}</span>`;b.firstChild.textContent=x.p;
-    b.onclick=()=>toggle(i);w.appendChild(b)});
+    b.onclick=()=>toggle(i);
+    const s=document.createElement('button');s.className='sw';s.textContent='↻';s.title='Trocar só esta palavra';s.setAttribute('aria-label','Trocar só esta palavra');
+    s.disabled=x.ok;s.onclick=()=>trocar(i);
+    r.append(b,s);w.appendChild(r)});
   const rest=MAX-st.usadas;
   $('msg').textContent=rest===0?'Acabaram as dicas! Última chance de chutar.':rest<=3?`Só ${rest} dica${rest>1?'s':''}!`:'';
   $('dica').disabled=rest===0;$('dica').style.opacity=rest===0?.4:1;
@@ -151,13 +161,14 @@ function render(){
   $('reroll').style.display=st.usadas===0&&!st.words.some(x=>x.ok)?'':'none';
   $('undo').style.visibility=st.hist.length?'visible':'hidden';
 }
+function trocar(i){const nova=sortear(1)[0];if(!nova)return;st.hist.push(['s',i,st.words[i]]);st.words[i]=nova;buzz(20);render()}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 function toggle(i){
   const x=st.words[i];x.ok=!x.ok;x.em=x.ok?st.usadas:null;st.hist.push(['w',i]);buzz(x.ok?[40,40,40]:20);render();
   if(st.words.every(w=>w.ok)) setTimeout(fim,500);
 }
 $('dica').onclick=()=>{if(st.usadas<MAX){st.usadas++;st.hist.push(['d']);buzz(25);render()}};
-$('undo').onclick=()=>{const h=st.hist.pop();if(!h)return;if(h[0]==='d')st.usadas--;else{const x=st.words[h[1]];x.ok=!x.ok;x.em=x.ok?st.usadas:null}render()};
+$('undo').onclick=()=>{const h=st.hist.pop();if(!h)return;if(h[0]==='d')st.usadas--;else if(h[0]==='s')st.words[h[1]]=h[2];else{const x=st.words[h[1]];x.ok=!x.ok;x.em=x.ok?st.usadas:null}render()};
 $('reroll').onclick=()=>{st.words=sortear();render()};
 $('end').onclick=()=>fim();
 $('show').onclick=()=>{render();show('game')};
