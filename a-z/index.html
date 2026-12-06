@@ -84,7 +84,7 @@ dialog.how ol{padding-left:22px;margin:10px 0 16px;display:flex;flex-direction:c
 <section id="game" class="scr">
   <div class="top"><span id="pos">Palavra 1 de 5</span><button class="btn ghost" id="undo" style="width:auto">Desfazer</button></div>
   <div class="wr"><div class="word"><small id="tema"></small><span id="palavra"></span></div><button class="sw" id="trocar" title="Trocar a palavra" aria-label="Trocar a palavra">↻</button></div>
-  <p class="info">Toque na letra que começa cada dica · <b id="usadas">0</b> usada<span id="pl">s</span></p>
+  <p class="info">Toque na letra que começa cada dica · sobram <b id="usadas">26</b></p>
   <div class="az" id="az"></div>
   <p class="msg" id="msg"></p>
   <div class="row"><button class="btn ghost" id="pular">Pular</button><button class="btn ok" id="acertou">Acertou!</button></div>
@@ -105,9 +105,10 @@ dialog.how ol{padding-left:22px;margin:10px 0 16px;display:flex;flex-direction:c
     <li>Uma pessoa adivinha e não pode ver a tela. Quem dá as dicas, uma pessoa ou várias, fica com o celular.</li>
     <li>Cada dica é uma palavra, e cada uma tem que começar com uma <b>letra diferente</b>. Deu a dica "Asa"? A letra A sai do jogo.</li>
     <li>A cada dica, toque na letra que ela começa. A letra fica riscada e ninguém mais pode usar.</li>
-    <li>Quem adivinha acertou? Toque em <b>Acertou!</b>. Travou? Toque em <b>Pular</b>. As letras voltam todas na próxima palavra.</li>
+    <li>Quem adivinha acertou? Toque em <b>Acertou!</b>. Travou? Toque em <b>Pular</b>.</li>
+    <li>As letras usadas <b>continuam bloqueadas</b> nas próximas palavras. O alfabeto é um só para a partida toda. Acabaram as letras, acabou o jogo.</li>
     <li>Não curtiu a palavra? Toque em <b>↻</b> para trocar.</li>
-    <li>Não vale falar a palavra nem pedaço dela. Quanto menos letras usar, melhor.</li>
+    <li>Não vale falar a palavra nem pedaço dela.</li>
   </ol>
   <button class="btn" id="helpOk">Entendi</button>
 </dialog>
@@ -140,7 +141,7 @@ function sortear(n){
   const r=livres.slice(0,n);r.forEach(x=>recentes.add(x[0]));
   return r.map(([p,t])=>({p,t,ok:null,letras:[]}));
 }
-function novaRodada(){st=null;st={words:sortear(cfg.np),i:0,hist:[]};render();show('game')}
+function novaRodada(){st=null;st={words:sortear(cfg.np),i:0,letras:[],hist:[]};render();show('game')}
 function cur(){return st.words[st.i]}
 
 const az=$('az');
@@ -150,28 +151,28 @@ function render(){
   const w=cur();
   $('pos').textContent=`Palavra ${st.i+1} de ${st.words.length}`;
   $('palavra').textContent=w.p;$('tema').textContent=w.t;
-  const n=w.letras.length;$('usadas').textContent=n;$('pl').textContent=n===1?'':'s';
-  const last=w.letras[n-1];
-  [...az.children].forEach(b=>{const u=w.letras.includes(b.textContent);b.classList.toggle('u',u);b.classList.toggle('last',b.textContent===last);b.setAttribute('aria-pressed',u)});
+  const n=st.letras.length;$('usadas').textContent=26-n;
+  const last=st.letras[n-1];
+  [...az.children].forEach(b=>{const u=st.letras.includes(b.textContent);b.classList.toggle('u',u);b.classList.toggle('last',b.textContent===last);b.setAttribute('aria-pressed',u)});
   const rest=26-n;
   $('msg').textContent=rest===0?'Acabaram as letras! Último chute.':rest<=3?`Só ${rest} letra${rest>1?'s':''}!`:'';
   $('undo').style.visibility=st.hist.length?'visible':'hidden';
 }
 function letra(l){
   const w=cur();
-  if(w.letras.includes(l)){$('msg').textContent=`A letra ${l} já foi usada!`;buzz([60,40,60]);return}
-  w.letras.push(l);st.hist.push(['l']);buzz(25);render();
+  if(st.letras.includes(l)){$('msg').textContent=`A letra ${l} já foi usada!`;buzz([60,40,60]);return}
+  st.letras.push(l);w.letras.push(l);st.hist.push(['l']);buzz(25);render();
 }
 function proxima(ok){
   cur().ok=ok;st.hist.push(['n']);buzz(ok?[40,40,40]:20);
-  if(st.i+1>=st.words.length){fim();return}
+  if(st.i+1>=st.words.length||st.letras.length>=26){fim();return}
   st.i++;render();
 }
 $('acertou').onclick=()=>proxima(true);
 $('pular').onclick=()=>proxima(false);
-$('trocar').onclick=()=>{const nova=sortear(1)[0];if(!nova)return;st.hist.push(['s',st.i,cur()]);st.words[st.i]=nova;buzz(20);render()};
+$('trocar').onclick=()=>{const nova=sortear(1)[0];if(!nova)return;nova.letras=cur().letras;st.hist.push(['s',st.i,cur()]);st.words[st.i]=nova;buzz(20);render()};
 $('undo').onclick=()=>{const h=st.hist.pop();if(!h)return;
-  if(h[0]==='l')cur().letras.pop();
+  if(h[0]==='l'){st.letras.pop();cur().letras.pop()}
   else if(h[0]==='s')st.words[h[1]]=h[2];
   else{if(cur().ok===null&&st.i>0)st.i--;cur().ok=null}
   render()};
@@ -184,12 +185,12 @@ $('help').onclick=e=>{if(e.target===$('help'))$('help').close()};
 
 function fim(){
   const ac=st.words.filter(w=>w.ok).length, tot=st.words.length;
-  const letras=st.words.filter(w=>w.ok).reduce((s,w)=>s+w.letras.length,0);
+  const letras=st.letras.length;
   $('rTitle').textContent=ac===tot?'Gabaritou!':ac>=tot/2?'Mandou bem!':ac>0?'Quase!':'Ixi...';
-  $('rText').textContent=`${ac} de ${tot} palavra${tot>1?'s':''}`+(ac?`, com ${letras} letra${letras===1?'':'s'} no total.`:'.');
+  $('rText').textContent=`${ac} de ${tot} palavra${tot>1?'s':''}`+`, usando ${letras} de 26 letras.`;
   $('rWords').innerHTML='';
   st.words.forEach(w=>{const li=document.createElement('li');li.className='r '+(w.ok?'ok':'err');li.innerHTML=`<i class="ic">${w.ok?'✓':'✗'}</i><span></span><b></b>`;
-    li.children[1].textContent=w.p;const n=w.letras.length;li.lastChild.textContent=w.ok?`${n} letra${n===1?'':'s'}`:'Pulou';$('rWords').appendChild(li)});
+    li.children[1].textContent=w.p;const n=w.letras.length;li.lastChild.textContent=w.ok?`${n} letra${n===1?'':'s'}`:w.ok===false?'Pulou':'Não saiu';$('rWords').appendChild(li)});
   show('result');
 }
 </script>
