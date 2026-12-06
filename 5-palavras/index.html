@@ -88,7 +88,8 @@ dialog.how ol{padding-left:22px;margin:10px 0 16px;display:flex;flex-direction:c
     <div><label>Palavras</label><div class="step"><button data-k="np" data-d="-1" aria-label="Menos palavras">−</button><output id="np">5</output><button data-k="np" data-d="1" aria-label="Mais palavras">+</button></div></div>
     <div><label>Dicas</label><div class="step"><button data-k="nd" data-d="-1" aria-label="Menos dicas">−</button><output id="nd">12</output><button data-k="nd" data-d="1" aria-label="Mais dicas">+</button></div></div>
   </div>
-  <h2>Tema</h2>
+  <h2>Temas</h2>
+  <p class="sub" style="margin-top:-6px;font-size:15px">Toque em quantos quiser.</p>
   <div class="opts" id="temas"></div>
   <button class="btn" id="start">Começar</button>
 </section>
@@ -110,13 +111,13 @@ dialog.how ol{padding-left:22px;margin:10px 0 16px;display:flex;flex-direction:c
   <p class="res" id="rText"></p>
   <ul class="list" id="rWords"></ul>
   <button class="btn" id="again">Jogar de novo</button>
-  <button class="btn ghost" id="home2">Trocar tema</button>
+  <button class="btn ghost" id="home2">Trocar temas</button>
 </section>
 
 <dialog id="help" class="how">
   <h2>Como jogar</h2>
   <ol>
-    <li>Escolha quantas palavras, quantas dicas e o tema, e toque em <b>Começar</b>.</li>
+    <li>Escolha quantas palavras, quantas dicas e um ou mais temas, e toque em <b>Começar</b>.</li>
     <li>Uma pessoa adivinha e não pode ver a tela. Quem vai dar as dicas, uma pessoa ou várias, fica com o celular.</li>
     <li>Cada dica conta, não importa quem falou. A cada dica, toque em <b>+1 dica</b>.</li>
     <li>Quando quem adivinha acertar, toque na palavra.</li>
@@ -136,7 +137,7 @@ let MAX=cfg.nd;
 function showCfg(){$('np').textContent=cfg.np;$('nd').textContent=cfg.nd;$('logo').innerHTML=`${cfg.np} Palavra${cfg.np>1?'s':''}<br>${cfg.nd} Dica${cfg.nd>1?'s':''}`}
 showCfg();
 document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,[lo,hi]=LIM[k];cfg[k]=Math.min(hi,Math.max(lo,cfg[k]+ +b.dataset.d));showCfg();localStorage.setItem('5p12d-cfg',JSON.stringify(cfg))});
-let tema='Misturado';
+let sel=new Set();
 let st=null, usadasRecentes=new Set();
 
 function chips(el,items,cur,set){
@@ -144,12 +145,15 @@ function chips(el,items,cur,set){
   items.forEach(n=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.setAttribute('aria-pressed',n===cur);
     b.onclick=()=>{set(n);[...el.children].forEach(c=>c.setAttribute('aria-pressed',c===b))};el.appendChild(b)});
 }
-chips($('temas'),['Misturado',...DATA.temas.map(t=>t.nome)],tema,n=>tema=n);
+(function(){const el=$('temas');const nomes=['Todos',...DATA.temas.map(t=>t.nome)];
+  const paint=()=>[...el.children].forEach(c=>c.setAttribute('aria-pressed',c.textContent==='Todos'?sel.size===0:sel.has(c.textContent)));
+  nomes.forEach(n=>{const b=document.createElement('button');b.className='chip';b.textContent=n;
+    b.onclick=()=>{if(n==='Todos')sel.clear();else{sel.has(n)?sel.delete(n):sel.add(n);if(sel.size===DATA.temas.length)sel.clear()}paint()};el.appendChild(b)});
+  paint()})();
 
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 function pool(){
-  if(tema==='Misturado') return DATA.temas.flatMap(t=>t.palavras.map(p=>[p,t.nome]));
-  const t=DATA.temas.find(t=>t.nome===tema);return t.palavras.map(p=>[p,t.nome]);
+  return DATA.temas.filter(t=>sel.size===0||sel.has(t.nome)).flatMap(t=>t.palavras.map(p=>[p,t.nome]));
 }
 function sortear(n=cfg.np){
   const naMesa=new Set(st&&st.words?st.words.map(w=>w.p):[]);
